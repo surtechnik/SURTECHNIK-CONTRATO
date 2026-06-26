@@ -1,0 +1,1184 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Mantenimientos · SURTECHNIK</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,sans-serif;background:#f0f2f5;min-height:100vh;color:#1a1a2e}
+.hdr{background:#1e1b4b;color:#fff;padding:13px 20px;display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:100;box-shadow:0 2px 8px rgba(0,0,0,.3)}
+.logo{background:#4f46e5;font-size:13px;font-weight:800;padding:6px 10px;border-radius:6px}
+.hdr h1{font-size:16px;font-weight:700;flex:1}
+.bell-btn{background:none;border:none;color:#a5b4fc;font-size:20px;cursor:pointer;position:relative;padding:4px}
+.bell-badge{position:absolute;top:0;right:0;background:#ef4444;color:#fff;font-size:9px;font-weight:700;width:16px;height:16px;border-radius:50%;display:flex;align-items:center;justify-content:center}
+.bell-badge.hidden{display:none}
+.tabs{display:flex;gap:6px;padding:12px 16px;overflow-x:auto;background:#1e1b4b;border-top:1px solid #312e81;-webkit-overflow-scrolling:touch}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex-shrink:0;background:rgba(255,255,255,.08);border:1.5px solid rgba(255,255,255,.15);color:#fff;padding:8px 14px;border-radius:10px;font-size:13px;font-weight:600;cursor:pointer;transition:all .2s;white-space:nowrap}
+.tab:hover{background:rgba(255,255,255,.15)}
+.tab.active{background:#4f46e5;border-color:#6366f1}
+.content{padding:16px;max-width:1000px;margin:0 auto}
+.panel{display:none}.panel.active{display:block}
+.card{background:#fff;border-radius:14px;border:1px solid #e2e8f0;margin-bottom:14px;overflow:hidden}
+.card-hdr{background:#1e1b4b;color:#fff;padding:12px 18px;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;display:flex;align-items:center;justify-content:space-between}
+.card-hdr.accent{background:#4f46e5}
+.card-hdr.green{background:#15803d}
+.card-hdr.gold{background:#92400e}
+.card-hdr.red{background:#b91c1c}
+.card-body{padding:16px 18px}
+.stat-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-bottom:14px}
+@media(min-width:600px){.stat-grid{grid-template-columns:repeat(4,1fr)}}
+.stat{background:#fff;border-radius:12px;border:1px solid #e2e8f0;padding:14px 16px;display:flex;align-items:center;justify-content:space-between}
+.stat-info span{font-size:11px;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:.5px;display:block}
+.stat-info h3{font-size:22px;font-weight:800;color:#1e1b4b;margin-top:3px}
+.stat-icon{width:42px;height:42px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:20px}
+.si-blue{background:#eef2ff;color:#4f46e5}
+.si-green{background:#f0fdf4;color:#15803d}
+.si-red{background:#fef2f2;color:#dc2626}
+.si-amber{background:#fffbeb;color:#d97706}
+.alert-item{display:flex;align-items:center;gap:12px;padding:11px 14px;border-radius:10px;margin-bottom:8px}
+.alert-item.red{background:#fef2f2;border:1px solid #fecaca}
+.alert-item.amber{background:#fffbeb;border:1px solid #fde68a}
+.alert-item.blue{background:#eef2ff;border:1px solid #c7d2fe}
+.alert-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+.dot-red{background:#ef4444}.dot-amber{background:#f59e0b}.dot-blue{background:#4f46e5}
+.alert-text{flex:1;font-size:13px;color:#374151;font-weight:500}
+.alert-date{font-size:11px;color:#94a3b8;white-space:nowrap}
+.list-item{display:flex;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid #f1f5f9;cursor:pointer;transition:background .15s}
+.list-item:last-child{border-bottom:none}
+.list-item:hover{background:#f8fafc}
+.li-icon{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;background:#eef2ff}
+.li-info{flex:1;min-width:0}
+.li-info h3{font-size:14px;font-weight:700;color:#1e1b4b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.li-info p{font-size:12px;color:#64748b;margin-top:2px}
+.li-badge{font-size:11px;font-weight:700;padding:4px 10px;border-radius:20px;flex-shrink:0}
+.badge-green{background:#f0fdf4;color:#15803d}
+.badge-red{background:#fef2f2;color:#dc2626}
+.badge-amber{background:#fffbeb;color:#d97706}
+.badge-gray{background:#f1f5f9;color:#64748b}
+.badge-blue{background:#eef2ff;color:#4f46e5}
+.fg{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:600px){.fg{grid-template-columns:1fr}}
+.f{display:flex;flex-direction:column;gap:5px}
+.f label{font-size:11px;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:.5px}
+.f input,.f select,.f textarea{border:1.5px solid #e2e8f0;border-radius:8px;padding:10px 12px;font-size:14px;color:#1a1a2e;background:#f8fafc;-webkit-appearance:none;width:100%}
+.f input:focus,.f select:focus,.f textarea:focus{outline:none;border-color:#4f46e5;background:#fff}
+.f textarea{resize:vertical;min-height:80px;line-height:1.5}
+.f-full{grid-column:1/-1}
+.hint{font-size:11px;color:#94a3b8;margin-top:3px}
+.equip-item{background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:12px;margin-bottom:8px;position:relative}
+.equip-remove{position:absolute;top:8px;right:10px;background:none;border:none;color:#94a3b8;font-size:16px;cursor:pointer}
+.btn{padding:11px 18px;border-radius:10px;font-size:13px;font-weight:700;border:none;cursor:pointer;transition:all .2s}
+.btn-primary{background:#4f46e5;color:#fff}.btn-primary:hover{background:#4338ca}
+.btn-secondary{background:#f1f5f9;color:#475569;border:1.5px solid #e2e8f0}
+.btn-secondary:hover{background:#e2e8f0}
+.btn-success{background:#15803d;color:#fff}.btn-success:hover{background:#166534}
+.btn-danger{background:#fef2f2;color:#dc2626;border:1.5px solid #fecaca}
+.btn-danger:hover{background:#fee2e2}
+.btn-sm{padding:7px 12px;font-size:12px;border-radius:8px}
+.btn-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.btn-wa{background:#25d366;color:#fff}.btn-wa:hover{background:#128c7e}
+.btn-email{background:#ea4335;color:#fff}.btn-email:hover{background:#c5221f}
+.btn-pdf{background:#dc2626;color:#fff}.btn-pdf:hover{background:#b91c1c}
+.share-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px;padding-top:16px;border-top:2px solid #e2e8f0}
+.share-row .btn{display:flex;align-items:center;gap:6px}
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:200;display:flex;align-items:flex-start;justify-content:center;padding:16px;overflow-y:auto}
+.overlay.hidden{display:none}
+.modal{background:#fff;border-radius:16px;width:100%;max-width:620px;margin:auto}
+.modal-hdr{background:#1e1b4b;color:#fff;padding:16px 20px;border-radius:16px 16px 0 0;display:flex;align-items:center;justify-content:space-between}
+.modal-hdr h2{font-size:15px;font-weight:700}
+.modal-close{background:none;border:none;color:#a5b4fc;font-size:22px;cursor:pointer;line-height:1}
+.modal-body{padding:20px}
+.modal-footer{padding:14px 20px;border-top:1px solid #e2e8f0;display:flex;gap:10px;justify-content:flex-end}
+.agenda-day{margin-bottom:16px}
+.agenda-day-hdr{font-size:12px;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:.6px;padding:6px 0;border-bottom:2px solid #e2e8f0;margin-bottom:8px}
+.agenda-item{display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:10px;margin-bottom:6px;border:1px solid}
+.agenda-item.ov{background:#fef2f2;border-color:#fecaca}
+.agenda-item.soon{background:#fffbeb;border-color:#fde68a}
+.agenda-item.ok{background:#f0fdf4;border-color:#bbf7d0}
+.agenda-client{font-size:13px;font-weight:700;color:#1e1b4b;flex:1}
+.agenda-info{font-size:12px;color:#64748b}
+.visit-row{display:flex;align-items:flex-start;gap:12px;padding:12px 0;border-bottom:1px solid #f1f5f9}
+.visit-row:last-child{border-bottom:none}
+.visit-dot{width:12px;height:12px;border-radius:50%;margin-top:3px;flex-shrink:0}
+.visit-content{flex:1}
+.visit-date{font-size:12px;font-weight:700;color:#1e1b4b}
+.visit-tech{font-size:12px;color:#64748b}
+.visit-notes{font-size:12px;color:#374151;margin-top:4px;line-height:1.5}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#1e1b4b;color:#fff;padding:12px 20px;border-radius:10px;font-size:14px;font-weight:600;z-index:999;opacity:0;transition:opacity .3s;pointer-events:none;white-space:nowrap}
+.toast.show{opacity:1}
+.empty{text-align:center;padding:40px 20px;color:#94a3b8}
+.empty div{font-size:36px;margin-bottom:10px}
+.empty p{font-size:14px}
+.notif-panel{position:fixed;top:60px;right:12px;width:320px;background:#fff;border-radius:14px;border:1px solid #e2e8f0;box-shadow:0 10px 30px rgba(0,0,0,.15);z-index:150;display:none;max-height:80vh;overflow-y:auto}
+.notif-panel.open{display:block}
+.notif-hdr{background:#1e1b4b;color:#fff;padding:12px 16px;border-radius:14px 14px 0 0;font-size:13px;font-weight:700;display:flex;justify-content:space-between;align-items:center}
+.notif-item{padding:12px 16px;border-bottom:1px solid #f1f5f9;font-size:12px;position:relative}
+.notif-item:last-child{border-bottom:none}
+.notif-item strong{display:block;color:#1e1b4b;font-size:13px;margin-bottom:2px}
+.notif-item span{color:#64748b}
+.notif-empty{padding:24px;text-align:center;color:#94a3b8;font-size:13px}
+.notif-dismiss{position:absolute;top:8px;right:8px;background:none;border:none;color:#94a3b8;font-size:16px;cursor:pointer;padding:2px 6px;border-radius:4px}
+.notif-dismiss:hover{background:#f1f5f9;color:#dc2626}
+.share-preview{background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:14px;margin:12px 0;font-size:13px;line-height:1.6;white-space:pre-wrap;max-height:200px;overflow-y:auto}
+.share-preview strong{color:#1e1b4b}
+</style>
+<base target="_blank">
+<link rel="manifest" href="./manifest.json">
+<link rel="apple-touch-icon" href="./apple-touch-icon.png">
+<link rel="icon" type="image/x-icon" href="./favicon.ico">
+<meta name="theme-color" content="#1e1b4b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="SURTECHNIK">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="application-name" content="SURTECHNIK">
+</head>
+<body>
+
+<div class="hdr">
+  <div class="logo">ST</div>
+  <h1>Gestión de Mantenimientos</h1>
+  <button class="bell-btn" onclick="toggleNotif()" title="Alertas">
+    🔴<span class="bell-badge hidden" id="bell-count">0</span>
+  </button>
+</div>
+
+<div class="notif-panel" id="notif-panel">
+  <div class="notif-hdr"><span>🔔 Alertas pendientes</span><button onclick="toggleNotif()" style="background:none;border:none;color:#a5b4fc;cursor:pointer;font-size:18px">×</button></div>
+  <div id="notif-list"><div class="notif-empty">Sin alertas pendientes</div></div>
+</div>
+
+<div class="tabs">
+  <button class="tab active" onclick="showTab('dashboard',this)">📊 Dashboard</button>
+  <button class="tab" onclick="showTab('clientes',this)">👥 Clientes</button>
+  <button class="tab" onclick="showTab('contratos',this)">📋 Contratos</button>
+  <button class="tab" onclick="showTab('visitas',this)">🔧 Visitas</button>
+  <button class="tab" onclick="showTab('agenda',this)">📅 Agenda</button>
+</div>
+
+<div class="content">
+
+<div class="panel active" id="panel-dashboard">
+  <div id="empty-app-msg" style="display:none;margin-bottom:14px">
+    <div class="card" style="border:2px dashed #c7d2fe;background:#eef2ff">
+      <div class="card-body" style="text-align:center;padding:24px">
+        <div style="font-size:32px;margin-bottom:8px">📂</div>
+        <p style="font-size:14px;color:#1e1b4b;font-weight:600;margin-bottom:4px">La aplicación está vacía</p>
+        <p style="font-size:12px;color:#64748b;margin-bottom:12px">Carga un backup JSON desde Agenda o usa datos de ejemplo para probar la app.</p>
+        <button class="btn btn-primary btn-sm" onclick="showTab('agenda',document.querySelectorAll('.tab')[4])">Ir a Agenda</button>
+        <button class="btn btn-secondary btn-sm" onclick="loadDemoData()" style="margin-left:8px">🧪 Cargar ejemplos</button>
+      </div>
+    </div>
+  </div>
+  <div class="stat-grid" id="stat-grid"></div>
+  <div class="card">
+    <div class="card-hdr red">🚨 Visitas vencidas sin completar</div>
+    <div class="card-body" id="dash-overdue"><div class="empty"><div>✅</div><p>No hay visitas vencidas</p></div></div>
+  </div>
+  <div class="card">
+    <div class="card-hdr gold">⏰ Próximas visitas (15 días)</div>
+    <div class="card-body" id="dash-upcoming"></div>
+  </div>
+  <div class="card">
+    <div class="card-hdr accent">📆 Visitas de este mes</div>
+    <div class="card-body" id="dash-thismonth"></div>
+  </div>
+</div>
+
+<div class="panel" id="panel-clientes">
+  <div style="display:flex;gap:10px;margin-bottom:14px;flex-wrap:wrap">
+    <button class="btn btn-primary" onclick="openModal('modal-cliente')">➕ Nuevo cliente</button>
+    <button class="btn btn-secondary" onclick="document.getElementById('import-json').click()">📥 Importar desde app facturación</button>
+    <input type="file" id="import-json" accept=".json" style="display:none" onchange="importFromBilling(event)">
+  </div>
+  <div class="card">
+    <div class="card-hdr">👥 Clientes registrados</div>
+    <div id="client-list"></div>
+  </div>
+</div>
+
+<div class="panel" id="panel-contratos">
+  <div style="display:flex;gap:10px;margin-bottom:14px">
+    <button class="btn btn-primary" onclick="currentEdit.contract=null;openNewContract()">➕ Nuevo contrato</button>
+  </div>
+  <div class="card">
+    <div class="card-hdr">📋 Contratos de mantenimiento</div>
+    <div id="contract-list"></div>
+  </div>
+</div>
+
+<div class="panel" id="panel-visitas">
+  <div style="display:flex;gap:10px;margin-bottom:14px">
+    <button class="btn btn-success" onclick="currentEdit.visit=null;openNewVisit()">🔧 Registrar visita</button>
+  </div>
+  <div class="card">
+    <div class="card-hdr">🔧 Historial de visitas</div>
+    <div id="visit-list"></div>
+  </div>
+</div>
+
+<div class="panel" id="panel-agenda">
+  <div style="display:flex;gap:10px;margin-bottom:14px;align-items:center;flex-wrap:wrap">
+    <h2 style="font-size:15px;font-weight:700;color:#1e1b4b;flex:1">Próximas 8 semanas</h2>
+    <button class="btn btn-secondary btn-sm" onclick="exportJSON()">💾 Exportar backup JSON</button>
+    <button class="btn btn-primary btn-sm" onclick="document.getElementById('import-backup').click()">📂 Cargar backup JSON</button>
+    <input type="file" id="import-backup" accept=".json" style="display:none" onchange="importBackup(event)">
+    <button class="btn btn-secondary btn-sm" onclick="loadDemoData()" title="Cargar datos de prueba" style="border-style:dashed">🧪 Datos ejemplo</button>
+  </div>
+  <div id="agenda-content"></div>
+</div>
+
+</div>
+
+<div class="overlay hidden" id="modal-cliente">
+  <div class="modal">
+    <div class="modal-hdr"><h2>👤 Cliente</h2><button class="modal-close" onclick="closeModal('modal-cliente')">×</button></div>
+    <div class="modal-body">
+      <div class="fg">
+        <div class="f f-full"><label>Nombre / Razón social *</label><input id="cl-name" placeholder="Nombre del cliente o empresa"></div>
+        <div class="f"><label>CIF / NIF</label><input id="cl-cif" placeholder="B12345678"></div>
+        <div class="f"><label>Persona de contacto</label><input id="cl-contact" placeholder="Nombre del responsable"></div>
+        <div class="f"><label>Teléfono</label><input id="cl-phone" type="tel" placeholder="6XX XXX XXX"></div>
+        <div class="f"><label>Email</label><input id="cl-email" type="email" placeholder="email@empresa.com"></div>
+        <div class="f f-full"><label>Dirección</label><input id="cl-addr" placeholder="Calle, nº, municipio, CP"></div>
+        <div class="f f-full"><label>Observaciones</label><textarea id="cl-notes" placeholder="Notas internas del cliente..."></textarea></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('modal-cliente')">Cancelar</button>
+      <button class="btn btn-primary" onclick="saveClient()">Guardar cliente</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay hidden" id="modal-contrato">
+  <div class="modal">
+    <div class="modal-hdr"><h2>📋 Contrato de mantenimiento</h2><button class="modal-close" onclick="closeModal('modal-contrato')">×</button></div>
+    <div class="modal-body">
+      <div class="fg">
+        <div class="f f-full"><label>Cliente *</label>
+          <select id="ct-client"><option value="">-- Selecciona cliente --</option></select>
+        </div>
+        <div class="f"><label>Nº Contrato</label><input id="ct-num" placeholder="MANT-2026-001"></div>
+        <div class="f"><label>Estado</label>
+          <select id="ct-status">
+            <option value="active">Activo</option>
+            <option value="paused">Pausado</option>
+            <option value="cancelled">Cancelado</option>
+          </select>
+        </div>
+        <div class="f"><label>Fecha inicio *</label><input id="ct-start" type="date"></div>
+        <div class="f"><label>Fecha fin (vacío = indefinido)</label><input id="ct-end" type="date"></div>
+        <div class="f"><label>Frecuencia *</label>
+          <select id="ct-freq">
+            <option value="monthly">Mensual</option>
+            <option value="bimonthly">Bimestral</option>
+            <option value="quarterly">Trimestral</option>
+            <option value="biannual">Semestral</option>
+            <option value="annual">Anual</option>
+          </select>
+        </div>
+        <div class="f"><label>Precio por visita (€ sin IVA)</label><input id="ct-price" type="number" placeholder="0.00"></div>
+        <div class="f"><label>IVA (%)</label>
+          <select id="ct-iva"><option value="21">21%</option><option value="10">10%</option><option value="0">0%</option></select>
+        </div>
+        <div class="f f-full"><label>Descripción del servicio</label><textarea id="ct-desc" placeholder="Descripción del servicio de mantenimiento incluido..."></textarea></div>
+      </div>
+      <div style="margin-top:16px">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
+          <span style="font-size:12px;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:.5px">Equipos / instalaciones</span>
+          <button class="btn btn-secondary btn-sm" onclick="addEquip()">➕ Añadir equipo</button>
+        </div>
+        <div id="equip-list"></div>
+      </div>
+      <div class="fg" style="margin-top:12px">
+        <div class="f f-full"><label>Observaciones del contrato</label><textarea id="ct-notes" placeholder="Condiciones especiales, accesos, horarios..."></textarea></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-danger" id="ct-cancel-btn" onclick="cancelContract()" style="display:none;margin-right:auto">🚫 Cancelar contrato</button>
+      <button class="btn btn-secondary" onclick="closeModal('modal-contrato')">Cerrar</button>
+      <button class="btn btn-primary" onclick="saveContract()">Guardar contrato</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay hidden" id="modal-visita">
+  <div class="modal">
+    <div class="modal-hdr"><h2>🔧 Registrar visita</h2><button class="modal-close" onclick="closeModal('modal-visita')">×</button></div>
+    <div class="modal-body">
+      <div class="fg">
+        <div class="f f-full"><label>Contrato *</label>
+          <select id="vi-contract" onchange="onContractSelect()"><option value="">-- Selecciona contrato --</option></select>
+        </div>
+        <div class="f" id="vi-client-wrap" style="display:none"><label>Cliente</label><input id="vi-client-show" disabled></div>
+        <div class="f"><label>Fecha de visita *</label><input id="vi-date" type="date"></div>
+        <div class="f"><label>Técnico</label><input id="vi-tech" placeholder="Nombre del técnico"></div>
+        <div class="f"><label>Estado</label>
+          <select id="vi-status">
+            <option value="completed">Realizada</option>
+            <option value="scheduled">Programada</option>
+          </select>
+        </div>
+        <div class="f"><label>Próxima visita programada</label><input id="vi-next" type="date"></div>
+        <div class="f f-full"><label>Trabajos realizados</label><textarea id="vi-work" placeholder="Descripción de los trabajos realizados, revisiones, ajustes..."></textarea></div>
+        <div class="f f-full"><label>Observaciones / incidencias</label><textarea id="vi-obs" placeholder="Incidencias detectadas, repuestos utilizados, recomendaciones..."></textarea></div>
+      </div>
+      <div class="share-row" id="vi-share-row" style="display:none">
+        <button class="btn btn-wa btn-sm" onclick="shareVisit('whatsapp')">📱 WhatsApp</button>
+        <button class="btn btn-email btn-sm" onclick="shareVisit('email')">📧 Email</button>
+        <button class="btn btn-pdf btn-sm" onclick="downloadVisitPDF()">📄 Descargar PDF</button>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-danger" id="vi-delete-btn" onclick="deleteVisit()" style="display:none;margin-right:auto">🗑 Eliminar visita</button>
+      <button class="btn btn-secondary" onclick="closeModal('modal-visita')">Cancelar</button>
+      <button class="btn btn-success" onclick="saveVisit()">Guardar visita</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay hidden" id="modal-share">
+  <div class="modal">
+    <div class="modal-hdr"><h2 id="share-title">📤 Compartir visita</h2><button class="modal-close" onclick="closeModal('modal-share')">×</button></div>
+    <div class="modal-body">
+      <div class="fg">
+        <div class="f f-full" id="share-to-wrap">
+          <label id="share-to-label">Para</label>
+          <input id="share-to" readonly>
+        </div>
+        <div class="f f-full">
+          <label>Mensaje</label>
+          <textarea id="share-msg" rows="8" style="font-size:13px;line-height:1.6"></textarea>
+        </div>
+      </div>
+      <label style="font-size:11px;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:.5px;margin-top:12px;display:block">Vista previa</label>
+      <div class="share-preview" id="share-preview"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('modal-share')">Cancelar</button>
+      <button class="btn btn-primary" id="share-action-btn" onclick="executeShare()">Enviar</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay hidden" id="modal-client-detail">
+  <div class="modal">
+    <div class="modal-hdr"><h2 id="cd-title">Detalle cliente</h2><button class="modal-close" onclick="closeModal('modal-client-detail')">×</button></div>
+    <div class="modal-body" id="cd-body"></div>
+    <div class="modal-footer">
+      <button class="btn btn-danger btn-sm" id="cd-delete">🗑 Eliminar</button>
+      <button class="btn btn-secondary" onclick="closeModal('modal-client-detail')">Cerrar</button>
+      <button class="btn btn-primary" id="cd-edit">✏️ Editar</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay hidden" id="modal-restore">
+  <div class="modal">
+    <div class="modal-hdr"><h2>⚠️ Restaurar backup</h2><button class="modal-close" onclick="closeModal('modal-restore')">×</button></div>
+    <div class="modal-body">
+      <p style="font-size:14px;color:#374151;line-height:1.6;margin-bottom:16px">
+        Estás a punto de restaurar un backup. Esto <strong style="color:#dc2626">reemplazará todos los datos actuales</strong> (clientes, contratos y visitas) por los del archivo seleccionado.
+      </p>
+      <div class="card" style="margin-bottom:12px">
+        <div class="card-hdr accent">📊 Resumen del backup</div>
+        <div class="card-body" id="restore-summary"></div>
+      </div>
+      <p style="font-size:13px;color:#64748b">¿Deseas continuar?</p>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('modal-restore')">Cancelar</button>
+      <button class="btn btn-danger" onclick="confirmRestore()">🔄 Restaurar backup</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+
+const STORE = 'surtechnik_mant_v1';
+let db = { clients:[], contracts:[], visits:[] };
+let pendingRestore = null;
+let dismissedAlerts = new Set();
+try { const d = localStorage.getItem('surtechnik_dismissed'); if(d) dismissedAlerts = new Set(JSON.parse(d)); } catch{}
+
+function load() {
+  try { const s = localStorage.getItem(STORE); if(s) db = JSON.parse(s); } catch{}
+  db.clients   = db.clients   || [];
+  db.contracts = db.contracts || [];
+  db.visits    = db.visits    || [];
+}
+function save() { localStorage.setItem(STORE, JSON.stringify(db)); }
+function uid()  { return Date.now() + Math.random().toString(36).slice(2,6); }
+function saveDismissed() { localStorage.setItem('surtechnik_dismissed', JSON.stringify([...dismissedAlerts])); }
+
+const FREQ_LABEL = { monthly:'Mensual', bimonthly:'Bimestral', quarterly:'Trimestral', biannual:'Semestral', annual:'Anual' };
+const FREQ_DAYS  = { monthly:30, bimonthly:60, quarterly:90, biannual:180, annual:365 };
+
+function addDays(dateStr, days) {
+  const d = new Date(dateStr); d.setDate(d.getDate() + days); return fmt(d);
+}
+function fmt(d) { return d.toISOString().slice(0,10); }
+function today() { return fmt(new Date()); }
+function daysDiff(a,b) { return Math.ceil((new Date(a)-new Date(b))/(1000*60*60*24)); }
+function isOverdue(dateStr) { return daysDiff(today(), dateStr) > 0; }
+function isSoon(dateStr) { const d=daysDiff(dateStr,today()); return d>=0 && d<=15; }
+
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), 2500);
+}
+
+function showTab(id, btn) {
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('panel-'+id).classList.add('active');
+  btn.classList.add('active');
+  renderAll();
+}
+
+function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
+function closeModal(id) { document.getElementById(id).classList.add('hidden'); if(id!=='modal-share') resetForms(); }
+function resetForms() {
+  ['cl-name','cl-cif','cl-contact','cl-phone','cl-email','cl-addr','cl-notes',
+   'ct-num','ct-start','ct-end','ct-price','ct-desc','ct-notes',
+   'vi-date','vi-tech','vi-next','vi-work','vi-obs'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('equip-list').innerHTML='';
+  document.getElementById('vi-client-wrap').style.display='none';
+  document.getElementById('vi-contract').value='';
+  document.getElementById('vi-delete-btn').style.display = 'none';
+  document.getElementById('vi-share-row').style.display = 'none';
+  currentEdit = { client:null, contract:null, visit:null };
+  pendingRestore = null;
+}
+
+let currentEdit = { client:null, contract:null, visit:null };
+let currentShareType = null;
+let currentShareVisit = null;
+
+function saveClient() {
+  const name = document.getElementById('cl-name').value.trim();
+  if(!name) { toast('El nombre es obligatorio'); return; }
+  const data = {
+    id: currentEdit.client || uid(),
+    name, cif: document.getElementById('cl-cif').value.trim(),
+    contact: document.getElementById('cl-contact').value.trim(),
+    phone: document.getElementById('cl-phone').value.trim(),
+    email: document.getElementById('cl-email').value.trim(),
+    address: document.getElementById('cl-addr').value.trim(),
+    notes: document.getElementById('cl-notes').value.trim()
+  };
+  if(currentEdit.client) {
+    const i = db.clients.findIndex(c=>c.id===currentEdit.client);
+    db.clients[i] = data;
+  } else db.clients.push(data);
+  save(); closeModal('modal-cliente'); toast('Cliente guardado'); renderAll();
+}
+
+function renderClients() {
+  const el = document.getElementById('client-list');
+  if(!db.clients.length) { el.innerHTML='<div class="empty"><div>👥</div><p>Sin clientes registrados</p></div>'; return; }
+  el.innerHTML = db.clients.sort((a,b)=>a.name.localeCompare(b.name)).map(c=>`
+    <div class="list-item" onclick="showClientDetail('${c.id}')">
+      <div class="li-icon">🏢</div>
+      <div class="li-info"><h3>${esc(c.name)}</h3><p>${esc(c.contact||'Sin contacto')} · ${esc(c.phone||'Sin teléfono')}</p></div>
+      <span class="li-badge badge-blue">${countContracts(c.id)} contratos</span>
+    </div>`).join('');
+}
+
+function countContracts(cid) { return db.contracts.filter(x=>x.clientId===cid).length; }
+
+function showClientDetail(id) {
+  const c = db.clients.find(x=>x.id===id); if(!c) return;
+  currentEdit.client = id;
+  document.getElementById('cd-title').textContent = esc(c.name);
+  const contracts = db.contracts.filter(x=>x.clientId===id);
+  const visits = db.visits.filter(v=>contracts.some(ct=>ct.id===v.contractId));
+  document.getElementById('cd-body').innerHTML = `
+    <div class="fg" style="margin-bottom:16px">
+      <div class="f"><label>CIF / NIF</label><input value="${esc(c.cif||'')}" disabled></div>
+      <div class="f"><label>Contacto</label><input value="${esc(c.contact||'')}" disabled></div>
+      <div class="f"><label>Teléfono</label><input value="${esc(c.phone||'')}" disabled></div>
+      <div class="f"><label>Email</label><input value="${esc(c.email||'')}" disabled></div>
+      <div class="f f-full"><label>Dirección</label><input value="${esc(c.address||'')}" disabled></div>
+      <div class="f f-full"><label>Observaciones</label><textarea disabled>${esc(c.notes||'')}</textarea></div>
+    </div>
+    <h3 style="font-size:13px;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px">Contratos (${contracts.length})</h3>
+    ${contracts.length ? contracts.map(ct=>`
+      <div class="alert-item ${ct.status==='active'?'blue':ct.status==='paused'?'amber':'red'}" style="margin-bottom:6px">
+        <div class="alert-dot dot-${ct.status==='active'?'blue':ct.status==='paused'?'amber':'red'}"></div>
+        <div class="alert-text"><strong>${esc(ct.num||'Sin nº')}</strong> · ${FREQ_LABEL[ct.freq]} · ${esc(ct.desc||'Sin descripción').slice(0,60)}</div>
+        <span class="alert-date">${ct.status==='active'?'Activo':ct.status==='paused'?'Pausado':'Cancelado'}</span>
+      </div>
+    `).join('') : '<p style="color:#94a3b8;font-size:13px">Sin contratos</p>'}
+    <h3 style="font-size:13px;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:.5px;margin:16px 0 8px">Últimas visitas</h3>
+    ${visits.slice(-5).reverse().map(v=>{
+      const ct = db.contracts.find(x=>x.id===v.contractId);
+      return `<div class="visit-row"><div class="visit-dot" style="background:${v.status==='completed'?'#15803d':'#4f46e5'}"></div>
+        <div class="visit-content"><div class="visit-date">${fmtDate(v.date)} · ${esc(v.tech||'Sin técnico')}</div>
+        <div class="visit-notes">${esc(v.work||'Sin descripción').slice(0,100)}</div></div></div>`;
+    }).join('') || '<p style="color:#94a3b8;font-size:13px">Sin visitas registradas</p>'}
+  `;
+  document.getElementById('cd-edit').onclick = ()=>{ closeModal('modal-client-detail'); editClient(id); };
+  document.getElementById('cd-delete').onclick = ()=>{
+    if(!confirm('¿Eliminar cliente y todos sus datos?')) return;
+    db.clients = db.clients.filter(x=>x.id!==id);
+    db.contracts = db.contracts.filter(x=>x.clientId!==id);
+    db.visits = db.visits.filter(v=>!db.contracts.some(ct=>ct.id===v.contractId));
+    save(); closeModal('modal-client-detail'); toast('Cliente eliminado'); renderAll();
+  };
+  openModal('modal-client-detail');
+}
+
+function editClient(id) {
+  const c = db.clients.find(x=>x.id===id); if(!c) return;
+  currentEdit.client = id;
+  document.getElementById('cl-name').value = c.name;
+  document.getElementById('cl-cif').value = c.cif||'';
+  document.getElementById('cl-contact').value = c.contact||'';
+  document.getElementById('cl-phone').value = c.phone||'';
+  document.getElementById('cl-email').value = c.email||'';
+  document.getElementById('cl-addr').value = c.address||'';
+  document.getElementById('cl-notes').value = c.notes||'';
+  openModal('modal-cliente');
+}
+
+function openNewContract() {
+  const sel = document.getElementById('ct-client');
+  sel.innerHTML = '<option value="">-- Selecciona cliente --</option>' + 
+    db.clients.sort((a,b)=>a.name.localeCompare(b.name)).map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('');
+  document.getElementById('ct-cancel-btn').style.display = 'none';
+  openModal('modal-contrato');
+}
+
+function addEquip() {
+  const div = document.createElement('div');
+  div.className = 'equip-item';
+  div.innerHTML = `<input placeholder="Nombre del equipo / instalación" style="width:100%;border:none;background:transparent;font-size:14px;padding-right:30px">
+    <button class="equip-remove" onclick="this.parentElement.remove()">×</button>`;
+  document.getElementById('equip-list').appendChild(div);
+}
+
+function saveContract() {
+  const clientId = document.getElementById('ct-client').value;
+  const start = document.getElementById('ct-start').value;
+  const freq = document.getElementById('ct-freq').value;
+  if(!clientId || !start || !freq) { toast('Completa los campos obligatorios'); return; }
+  const equips = [...document.querySelectorAll('#equip-list input')].map(i=>i.value.trim()).filter(Boolean);
+  const data = {
+    id: currentEdit.contract || uid(),
+    clientId, num: document.getElementById('ct-num').value.trim(),
+    status: document.getElementById('ct-status').value,
+    start, end: document.getElementById('ct-end').value || null,
+    freq, price: parseFloat(document.getElementById('ct-price').value)||0,
+    iva: parseInt(document.getElementById('ct-iva').value)||21,
+    desc: document.getElementById('ct-desc').value.trim(),
+    equips, notes: document.getElementById('ct-notes').value.trim()
+  };
+  if(currentEdit.contract) {
+    const i = db.contracts.findIndex(c=>c.id===currentEdit.contract);
+    db.contracts[i] = data;
+  } else db.contracts.push(data);
+  save(); closeModal('modal-contrato'); toast('Contrato guardado'); renderAll();
+}
+
+function cancelContract() {
+  if(!currentEdit.contract) return;
+  if(!confirm('¿Cancelar este contrato? Las visitas programadas quedarán sin efecto.')) return;
+  const i = db.contracts.findIndex(c=>c.id===currentEdit.contract);
+  if(i>=0) {
+    db.contracts[i].status = 'cancelled';
+    save(); closeModal('modal-contrato'); toast('Contrato cancelado'); renderAll();
+  }
+}
+
+function renderContracts() {
+  const el = document.getElementById('contract-list');
+  if(!db.contracts.length) { el.innerHTML='<div class="empty"><div>📋</div><p>Sin contratos registrados</p></div>'; return; }
+  el.innerHTML = db.contracts.map(ct=>{
+    const c = db.clients.find(x=>x.id===ct.clientId);
+    const lastVisit = db.visits.filter(v=>v.contractId===ct.id).sort((a,b)=>b.date.localeCompare(a.date))[0];
+    const nextDate = lastVisit ? (lastVisit.nextDate || addDays(lastVisit.date, FREQ_DAYS[ct.freq])) : ct.start;
+    const overdue = ct.status==='active' && isOverdue(nextDate);
+    return `<div class="list-item" onclick="editContract('${ct.id}')">
+      <div class="li-icon">📋</div>
+      <div class="li-info">
+        <h3>${esc(ct.num||'Sin nº')} · ${esc(c?c.name:'Cliente eliminado')}</h3>
+        <p>${FREQ_LABEL[ct.freq]} · Próx: ${overdue?'<span style="color:#dc2626;font-weight:700">'+nextDate+' (VENCIDA)</span>':nextDate}</p>
+      </div>
+      <span class="li-badge badge-${ct.status==='active'?'green':ct.status==='paused'?'amber':'gray'}">${ct.status==='active'?'Activo':ct.status==='paused'?'Pausado':'Cancelado'}</span>
+    </div>`;
+  }).join('');
+}
+
+function editContract(id) {
+  const ct = db.contracts.find(x=>x.id===id); if(!ct) return;
+  currentEdit.contract = id;
+  openNewContract();
+  document.getElementById('ct-cancel-btn').style.display = ct.status==='cancelled' ? 'none' : 'inline-block';
+  document.getElementById('ct-client').value = ct.clientId;
+  document.getElementById('ct-num').value = ct.num||'';
+  document.getElementById('ct-status').value = ct.status;
+  document.getElementById('ct-start').value = ct.start;
+  document.getElementById('ct-end').value = ct.end||'';
+  document.getElementById('ct-freq').value = ct.freq;
+  document.getElementById('ct-price').value = ct.price||'';
+  document.getElementById('ct-iva').value = ct.iva||21;
+  document.getElementById('ct-desc').value = ct.desc||'';
+  document.getElementById('ct-notes').value = ct.notes||'';
+  document.getElementById('equip-list').innerHTML = (ct.equips||[]).map(e=>`
+    <div class="equip-item"><input value="${esc(e)}" style="width:100%;border:none;background:transparent;font-size:14px;padding-right:30px">
+    <button class="equip-remove" onclick="this.parentElement.remove()">×</button></div>`).join('');
+  openModal('modal-contrato');
+}
+
+function openNewVisit() {
+  const sel = document.getElementById('vi-contract');
+  sel.innerHTML = '<option value="">-- Selecciona contrato --</option>' +
+    db.contracts.filter(c=>c.status==='active').map(c=>{
+      const cl = db.clients.find(x=>x.id===c.clientId);
+      return `<option value="${c.id}">${esc(c.num||'Sin nº')} · ${esc(cl?cl.name:'Cliente')}</option>`;
+    }).join('');
+  document.getElementById('vi-date').value = today();
+  openModal('modal-visita');
+}
+
+function onContractSelect() {
+  const cid = document.getElementById('vi-contract').value;
+  const wrap = document.getElementById('vi-client-wrap');
+  const show = document.getElementById('vi-client-show');
+  if(!cid) { wrap.style.display='none'; return; }
+  const ct = db.contracts.find(x=>x.id===cid);
+  const cl = ct ? db.clients.find(x=>x.id===ct.clientId) : null;
+  show.value = cl ? cl.name : 'Cliente no encontrado';
+  wrap.style.display = 'flex';
+  const visits = db.visits.filter(v=>v.contractId===cid).sort((a,b)=>b.date.localeCompare(a.date));
+  if(visits.length) {
+    const last = visits[0];
+    const suggested = last.nextDate || addDays(last.date, FREQ_DAYS[ct.freq]);
+    document.getElementById('vi-next').value = suggested;
+  }
+}
+
+function saveVisit() {
+  const contractId = document.getElementById('vi-contract').value;
+  const date = document.getElementById('vi-date').value;
+  if(!contractId || !date) { toast('Selecciona contrato y fecha'); return; }
+  const data = {
+    id: currentEdit.visit || uid(),
+    contractId, date,
+    tech: document.getElementById('vi-tech').value.trim(),
+    status: document.getElementById('vi-status').value,
+    nextDate: document.getElementById('vi-next').value || null,
+    work: document.getElementById('vi-work').value.trim(),
+    obs: document.getElementById('vi-obs').value.trim()
+  };
+  if(currentEdit.visit) {
+    const i = db.visits.findIndex(v=>v.id===currentEdit.visit);
+    db.visits[i] = data;
+  } else db.visits.push(data);
+  save(); closeModal('modal-visita'); toast('Visita guardada'); renderAll();
+}
+
+function deleteVisit() {
+  if(!currentEdit.visit) return;
+  if(!confirm('¿Eliminar esta visita? Esta acción no se puede deshacer.')) return;
+  db.visits = db.visits.filter(v=>v.id!==currentEdit.visit);
+  save(); closeModal('modal-visita'); toast('Visita eliminada'); renderAll();
+}
+
+// ─── COMPARTIR / ENVIAR VISITA ────────────────────────────────────────
+
+function getVisitData() {
+  const contractId = document.getElementById('vi-contract').value;
+  const date = document.getElementById('vi-date').value;
+  const tech = document.getElementById('vi-tech').value.trim();
+  const status = document.getElementById('vi-status').value;
+  const nextDate = document.getElementById('vi-next').value;
+  const work = document.getElementById('vi-work').value.trim();
+  const obs = document.getElementById('vi-obs').value.trim();
+  const ct = db.contracts.find(x=>x.id===contractId);
+  const cl = ct ? db.clients.find(x=>x.id===ct.clientId) : null;
+  return { contractId, date, tech, status, nextDate, work, obs, ct, cl };
+}
+
+function buildVisitMessage(v, format) {
+  const statusLabel = v.status==='completed' ? '✅ REALIZADA' : '📅 PROGRAMADA';
+  const br = format==='html' ? '<br>' : '\n';
+  const b = format==='html' ? ['<strong>','</strong>'] : ['*','*'];
+  let msg = `${b[0]}SURTECHNIK - Informe de Visita${b[1]}${br}${br}`;
+  msg += `${b[0]}Cliente:${b[1]} ${v.cl ? v.cl.name : 'No seleccionado'}${br}`;
+  msg += `${b[0]}Contrato:${b[1]} ${v.ct ? (v.ct.num || 'Sin nº') : 'No seleccionado'}${br}`;
+  msg += `${b[0]}Fecha:${b[1]} ${fmtDate(v.date)}${br}`;
+  msg += `${b[0]}Técnico:${b[1]} ${v.tech || 'No asignado'}${br}`;
+  msg += `${b[0]}Estado:${b[1]} ${statusLabel}${br}`;
+  if(v.nextDate) msg += `${b[0]}Próxima visita:${b[1]} ${fmtDate(v.nextDate)}${br}`;
+  msg += `${br}${b[0]}Trabajos realizados:${b[1]}${br}${v.work || 'Sin descripción'}${br}`;
+  if(v.obs) msg += `${br}${b[0]}Observaciones:${b[1]}${br}${v.obs}${br}`;
+  msg += `${br}---${br}SURTECHNIK | Mantenimiento Industrial`;
+  return msg;
+}
+
+function shareVisit(type) {
+  const v = getVisitData();
+  if(!v.contractId) { toast('Selecciona un contrato primero'); return; }
+  if(!v.cl) { toast('No se encontró el cliente'); return; }
+  currentShareType = type;
+  currentShareVisit = v;
+  const toInput = document.getElementById('share-to');
+  const toLabel = document.getElementById('share-to-label');
+  const toWrap = document.getElementById('share-to-wrap');
+  const actionBtn = document.getElementById('share-action-btn');
+  const msgArea = document.getElementById('share-msg');
+  if(type === 'whatsapp') {
+    document.getElementById('share-title').textContent = '📱 Enviar por WhatsApp';
+    toLabel.textContent = 'Número de teléfono';
+    toInput.value = v.cl.phone || '';
+    toWrap.style.display = v.cl.phone ? 'none' : 'flex';
+    actionBtn.textContent = '📱 Abrir WhatsApp';
+    actionBtn.className = 'btn btn-wa';
+  } else {
+    document.getElementById('share-title').textContent = '📧 Enviar por Email';
+    toLabel.textContent = 'Email del cliente';
+    toInput.value = v.cl.email || '';
+    toWrap.style.display = v.cl.email ? 'none' : 'flex';
+    actionBtn.textContent = '📧 Abrir Email';
+    actionBtn.className = 'btn btn-email';
+  }
+  msgArea.value = buildVisitMessage(v, 'text');
+  document.getElementById('share-preview').innerHTML = buildVisitMessage(v, 'html').replace(/\\n/g, '<br>');
+  openModal('modal-share');
+}
+
+function executeShare() {
+  const v = currentShareVisit;
+  const to = document.getElementById('share-to').value.trim();
+  const msg = document.getElementById('share-msg').value;
+  if(currentShareType === 'whatsapp') {
+    const phone = to || v.cl.phone || '';
+    if(!phone) { toast('Introduce un número de teléfono'); return; }
+    const cleanPhone = phone.replace(/[^0-9]/g, '');
+    const url = `https://wa.me/${cleanPhone}?text=${encodeURIComponent(msg)}`;
+    window.open(url, '_blank');
+    toast('Abriendo WhatsApp...');
+  } else {
+    const email = to || v.cl.email || '';
+    if(!email) { toast('Introduce un email'); return; }
+    const subject = `Informe de Visita - ${v.cl.name} - ${fmtDate(v.date)}`;
+    const url = `mailto:${email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(msg)}`;
+    window.location.href = url;
+    toast('Abriendo cliente de email...');
+  }
+  closeModal('modal-share');
+}
+
+function downloadVisitPDF() {
+  const v = getVisitData();
+  if(!v.contractId) { toast('Selecciona un contrato primero'); return; }
+  const statusLabel = v.status==='completed' ? 'REALIZADA' : 'PROGRAMADA';
+  const htmlContent = `<!DOCTYPE html>
+<html><head><meta charset="UTF-8">
+<title>Informe Visita - ${v.cl ? v.cl.name : 'Cliente'}</title>
+<style>
+@page { size: A4; margin: 20mm; }
+body { font-family: Arial, sans-serif; color: #1a1a2e; line-height: 1.6; padding: 40px; max-width: 800px; margin: 0 auto; }
+.header { text-align: center; border-bottom: 3px solid #1e1b4b; padding-bottom: 20px; margin-bottom: 30px; }
+.header h1 { color: #1e1b4b; font-size: 24px; margin: 0; }
+.header p { color: #64748b; font-size: 13px; margin: 5px 0 0; }
+.section { margin-bottom: 24px; }
+.section h3 { color: #1e1b4b; font-size: 14px; text-transform: uppercase; letter-spacing: 0.5px; border-bottom: 2px solid #e2e8f0; padding-bottom: 6px; margin-bottom: 12px; }
+.field { display: flex; margin-bottom: 8px; }
+.field-label { width: 160px; font-weight: 700; color: #64748b; font-size: 13px; }
+.field-value { flex: 1; font-size: 13px; color: #1a1a2e; }
+.status-badge { display: inline-block; padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: 700; }
+.status-completed { background: #f0fdf4; color: #15803d; }
+.status-scheduled { background: #eef2ff; color: #4f46e5; }
+.work-box { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 14px; font-size: 13px; white-space: pre-wrap; }
+.footer { margin-top: 40px; padding-top: 20px; border-top: 2px solid #e2e8f0; text-align: center; color: #94a3b8; font-size: 12px; }
+.footer strong { color: #1e1b4b; }
+.logo-box { background: #1e1b4b; color: #fff; display: inline-block; padding: 8px 14px; border-radius: 6px; font-weight: 800; font-size: 14px; margin-bottom: 10px; }
+</style><link rel="manifest" href="./manifest.json">
+<link rel="apple-touch-icon" href="./apple-touch-icon.png">
+<link rel="icon" type="image/x-icon" href="./favicon.ico">
+<meta name="theme-color" content="#1e1b4b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="SURTECHNIK">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="application-name" content="SURTECHNIK">
+</head><body>
+  <div class="header">
+    <div class="logo-box">ST</div>
+    <h1>Informe de Visita de Mantenimiento</h1>
+    <p>SURTECHNIK | Gestión de Mantenimientos Industriales</p>
+  </div>
+  <div class="section">
+    <h3>📋 Datos del Cliente</h3>
+    <div class="field"><span class="field-label">Cliente:</span><span class="field-value">${esc(v.cl ? v.cl.name : 'No disponible')}</span></div>
+    <div class="field"><span class="field-label">CIF / NIF:</span><span class="field-value">${esc(v.cl ? (v.cl.cif || 'No disponible') : 'No disponible')}</span></div>
+    <div class="field"><span class="field-label">Contacto:</span><span class="field-value">${esc(v.cl ? (v.cl.contact || 'No disponible') : 'No disponible')}</span></div>
+    <div class="field"><span class="field-label">Teléfono:</span><span class="field-value">${esc(v.cl ? (v.cl.phone || 'No disponible') : 'No disponible')}</span></div>
+    <div class="field"><span class="field-label">Email:</span><span class="field-value">${esc(v.cl ? (v.cl.email || 'No disponible') : 'No disponible')}</span></div>
+    <div class="field"><span class="field-label">Dirección:</span><span class="field-value">${esc(v.cl ? (v.cl.address || 'No disponible') : 'No disponible')}</span></div>
+  </div>
+  <div class="section">
+    <h3>📋 Datos del Contrato</h3>
+    <div class="field"><span class="field-label">Nº Contrato:</span><span class="field-value">${esc(v.ct ? (v.ct.num || 'Sin número') : 'No disponible')}</span></div>
+    <div class="field"><span class="field-label">Descripción:</span><span class="field-value">${esc(v.ct ? (v.ct.desc || 'Sin descripción') : 'No disponible')}</span></div>
+    <div class="field"><span class="field-label">Frecuencia:</span><span class="field-value">${v.ct ? (FREQ_LABEL[v.ct.freq] || 'No disponible') : 'No disponible'}</span></div>
+  </div>
+  <div class="section">
+    <h3>🔧 Detalles de la Visita</h3>
+    <div class="field"><span class="field-label">Fecha:</span><span class="field-value">${fmtDate(v.date)}</span></div>
+    <div class="field"><span class="field-label">Técnico:</span><span class="field-value">${esc(v.tech || 'No asignado')}</span></div>
+    <div class="field"><span class="field-label">Estado:</span><span class="field-value"><span class="status-badge ${v.status==='completed'?'status-completed':'status-scheduled'}">${statusLabel}</span></span></div>
+    ${v.nextDate ? `<div class="field"><span class="field-label">Próxima visita:</span><span class="field-value">${fmtDate(v.nextDate)}</span></div>` : ''}
+  </div>
+  <div class="section">
+    <h3>🛠️ Trabajos Realizados</h3>
+    <div class="work-box">${esc(v.work || 'Sin descripción de trabajos realizados.')}</div>
+  </div>
+  ${v.obs ? `<div class="section"><h3>⚠️ Observaciones / Incidencias</h3><div class="work-box">${esc(v.obs)}</div></div>` : ''}
+  <div class="footer">
+    <strong>SURTECHNIK</strong> | Mantenimiento Industrial<br>
+    Documento generado el ${fmtDate(today())}
+  </div>
+</body></html>`;
+  const blob = new Blob([htmlContent], { type: 'text/html' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `Informe_Visita_${v.cl ? v.cl.name.replace(/[^a-zA-Z0-9]/g, '_') : 'SURTECHNIK'}_${v.date}.html`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  toast('Informe descargado (ábrelo e imprime a PDF)');
+}
+
+function renderVisits() {
+  const el = document.getElementById('visit-list');
+  if(!db.visits.length) { el.innerHTML='<div class="empty"><div>🔧</div><p>Sin visitas registradas</p></div>'; return; }
+  const sorted = [...db.visits].sort((a,b)=>b.date.localeCompare(a.date));
+  el.innerHTML = sorted.map(v=>{
+    const ct = db.contracts.find(x=>x.id===v.contractId);
+    const cl = ct ? db.clients.find(x=>x.id===ct.clientId) : null;
+    return `<div class="visit-row" style="cursor:pointer" onclick="editVisit('${v.id}')">
+      <div class="visit-dot" style="background:${v.status==='completed'?'#15803d':'#4f46e5'}"></div>
+      <div class="visit-content">
+        <div class="visit-date">${fmtDate(v.date)} · ${esc(cl?cl.name:'Cliente')} · ${esc(ct?ct.num:'Contrato')}</div>
+        <div class="visit-tech">👤 ${esc(v.tech||'Sin técnico')} · ${v.status==='completed'?'✅ Realizada':'📅 Programada'}</div>
+        <div class="visit-notes">${esc(v.work||'Sin descripción').slice(0,120)}</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function editVisit(id) {
+  const v = db.visits.find(x=>x.id===id); if(!v) return;
+  currentEdit.visit = id;
+  openNewVisit();
+  document.getElementById('vi-contract').value = v.contractId;
+  onContractSelect();
+  document.getElementById('vi-date').value = v.date;
+  document.getElementById('vi-tech').value = v.tech||'';
+  document.getElementById('vi-status').value = v.status;
+  document.getElementById('vi-next').value = v.nextDate||'';
+  document.getElementById('vi-work').value = v.work||'';
+  document.getElementById('vi-obs').value = v.obs||'';
+  document.getElementById('vi-delete-btn').style.display = 'inline-block';
+  document.getElementById('vi-share-row').style.display = 'flex';
+  openModal('modal-visita');
+}
+
+function renderDashboard() {
+  const emptyMsg = document.getElementById('empty-app-msg');
+  if(emptyMsg) {
+    const isEmpty = !db.clients.length && !db.contracts.length && !db.visits.length;
+    emptyMsg.style.display = isEmpty ? 'block' : 'none';
+  }
+  const activeContracts = db.contracts.filter(c=>c.status==='active').length;
+  const totalClients = db.clients.length;
+  const thisMonthVisits = db.visits.filter(v=>v.date.startsWith(today().slice(0,7))).length;
+  const overdueCount = getOverdueVisits().length;
+  document.getElementById('stat-grid').innerHTML = `
+    <div class="stat"><div class="stat-info"><span>Clientes</span><h3>${totalClients}</h3></div><div class="stat-icon si-blue">👥</div></div>
+    <div class="stat"><div class="stat-info"><span>Contratos activos</span><h3>${activeContracts}</h3></div><div class="stat-icon si-green">📋</div></div>
+    <div class="stat"><div class="stat-info"><span>Visitas este mes</span><h3>${thisMonthVisits}</h3></div><div class="stat-icon si-amber">🔧</div></div>
+    <div class="stat"><div class="stat-info"><span>Vencidas</span><h3 style="color:${overdueCount?'#dc2626':'#1e1b4b'}">${overdueCount}</h3></div><div class="stat-icon si-red">🚨</div></div>
+  `;
+
+  const overdue = getOverdueVisits();
+  document.getElementById('dash-overdue').innerHTML = overdue.length ? overdue.map(v=>{
+    const ct = db.contracts.find(x=>x.id===v.contractId);
+    const cl = ct ? db.clients.find(x=>x.id===ct.clientId) : null;
+    return `<div class="alert-item red">
+      <div class="alert-dot dot-red"></div>
+      <div class="alert-text"><strong>${esc(cl?cl.name:'Cliente')}</strong> · ${esc(ct?ct.num:'Contrato')} · Vencida desde ${v.nextDate}</div>
+      <button class="btn btn-sm btn-primary" onclick="showTab('visitas',document.querySelectorAll('.tab')[3]);openNewVisit();document.getElementById('vi-contract').value='${v.contractId}';onContractSelect()">Registrar</button>
+    </div>`;
+  }).join('') : '<div class="empty"><div>✅</div><p>No hay visitas vencidas</p></div>';
+
+  const upcoming = getUpcomingVisits();
+  document.getElementById('dash-upcoming').innerHTML = upcoming.length ? upcoming.map(v=>{
+    const ct = db.contracts.find(x=>x.id===v.contractId);
+    const cl = ct ? db.clients.find(x=>x.id===ct.clientId) : null;
+    const days = daysDiff(v.nextDate, today());
+    return `<div class="alert-item ${days<=3?'red':days<=7?'amber':'blue'}">
+      <div class="alert-dot dot-${days<=3?'red':days<=7?'amber':'blue'}"></div>
+      <div class="alert-text"><strong>${esc(cl?cl.name:'Cliente')}</strong> · ${esc(ct?ct.num:'Contrato')} · ${days===0?'Hoy':days===1?'Mañana':'En '+days+' días'}</div>
+      <span class="alert-date">${v.nextDate}</span>
+    </div>`;
+  }).join('') : '<div class="empty"><div>📅</div><p>No hay visitas próximas</p></div>';
+
+  const thisMonth = db.visits.filter(v=>v.date.startsWith(today().slice(0,7))).sort((a,b)=>a.date.localeCompare(b.date));
+  document.getElementById('dash-thismonth').innerHTML = thisMonth.length ? thisMonth.map(v=>{
+    const ct = db.contracts.find(x=>x.id===v.contractId);
+    const cl = ct ? db.clients.find(x=>x.id===ct.clientId) : null;
+    return `<div class="alert-item blue">
+      <div class="alert-dot dot-blue"></div>
+      <div class="alert-text"><strong>${fmtDate(v.date)}</strong> · ${esc(cl?cl.name:'Cliente')} · ${esc(v.tech||'Sin técnico')}</div>
+      <span class="badge-${v.status==='completed'?'green':'blue'}">${v.status==='completed'?'Realizada':'Programada'}</span>
+    </div>`;
+  }).join('') : '<div class="empty"><div>📆</div><p>Sin visitas este mes</p></div>';
+
+  updateNotifications(overdue, upcoming);
+}
+
+function getOverdueVisits() {
+  const out = [];
+  db.contracts.filter(c=>c.status==='active').forEach(ct=>{
+    const visits = db.visits.filter(v=>v.contractId===ct.id).sort((a,b)=>b.date.localeCompare(a.date));
+    const last = visits[0];
+    const nextDate = last ? (last.nextDate || addDays(last.date, FREQ_DAYS[ct.freq])) : ct.start;
+    if(isOverdue(nextDate)) out.push({ contractId: ct.id, nextDate, lastVisit: last });
+  });
+  return out.sort((a,b)=>a.nextDate.localeCompare(b.nextDate));
+}
+
+function getUpcomingVisits() {
+  const out = [];
+  db.contracts.filter(c=>c.status==='active').forEach(ct=>{
+    const visits = db.visits.filter(v=>v.contractId===ct.id).sort((a,b)=>b.date.localeCompare(a.date));
+    const last = visits[0];
+    const nextDate = last ? (last.nextDate || addDays(last.date, FREQ_DAYS[ct.freq])) : ct.start;
+    if(!isOverdue(nextDate) && isSoon(nextDate)) out.push({ contractId: ct.id, nextDate, days: daysDiff(nextDate, today()) });
+  });
+  return out.sort((a,b)=>a.nextDate.localeCompare(b.nextDate));
+}
+
+function updateNotifications(overdue, upcoming) {
+  const badge = document.getElementById('bell-count');
+  const filteredOverdue = overdue.filter(v => !dismissedAlerts.has('overdue-' + v.contractId + '-' + v.nextDate));
+  const filteredUpcoming = upcoming.filter(v => !dismissedAlerts.has('upcoming-' + v.contractId + '-' + v.nextDate));
+  const total = filteredOverdue.length + filteredUpcoming.length;
+  badge.textContent = total;
+  badge.classList.toggle('hidden', total===0);
+  const list = document.getElementById('notif-list');
+  if(total===0) { list.innerHTML='<div class="notif-empty">Sin alertas pendientes</div>'; return; }
+  list.innerHTML = [
+    ...filteredOverdue.map(v=>{
+      const ct = db.contracts.find(x=>x.id===v.contractId);
+      const cl = ct ? db.clients.find(x=>x.id===ct.clientId) : null;
+      const alertId = 'overdue-' + v.contractId + '-' + v.nextDate;
+      return `<div class="notif-item">
+        <button class="notif-dismiss" onclick="dismissAlert('${alertId}')" title="Descartar alerta">×</button>
+        <strong>🚨 Visita vencida</strong><span>${esc(cl?cl.name:'Cliente')} · ${v.nextDate}</span>
+      </div>`;
+    }),
+    ...filteredUpcoming.map(v=>{
+      const ct = db.contracts.find(x=>x.id===v.contractId);
+      const cl = ct ? db.clients.find(x=>x.id===ct.clientId) : null;
+      const alertId = 'upcoming-' + v.contractId + '-' + v.nextDate;
+      return `<div class="notif-item">
+        <button class="notif-dismiss" onclick="dismissAlert('${alertId}')" title="Descartar alerta">×</button>
+        <strong>⏰ Visita próxima</strong><span>${esc(cl?cl.name:'Cliente')} · ${v.nextDate}</span>
+      </div>`;
+    })
+  ].join('');
+}
+
+function dismissAlert(alertId) {
+  dismissedAlerts.add(alertId);
+  saveDismissed();
+  renderAll();
+  toast('Alerta descartada');
+}
+
+function toggleNotif() { document.getElementById('notif-panel').classList.toggle('open'); }
+
+function renderAgenda() {
+  const el = document.getElementById('agenda-content');
+  const items = [];
+  const today8w = addDays(today(), 56);
+  db.contracts.filter(c=>c.status==='active').forEach(ct=>{
+    const cl = db.clients.find(x=>x.id===ct.clientId);
+    const visits = db.visits.filter(v=>v.contractId===ct.id).sort((a,b)=>b.date.localeCompare(a.date));
+    let next = visits[0] ? (visits[0].nextDate || addDays(visits[0].date, FREQ_DAYS[ct.freq])) : ct.start;
+    while(next <= today8w) {
+      const overdue = isOverdue(next);
+      const soon = !overdue && isSoon(next);
+      items.push({ date: next, client: cl?cl.name:'Cliente', contract: ct.num||'Sin nº', freq: FREQ_LABEL[ct.freq], overdue, soon, contractId: ct.id });
+      next = addDays(next, FREQ_DAYS[ct.freq]);
+    }
+  });
+  items.sort((a,b)=>a.date.localeCompare(b.date));
+  if(!items.length) { el.innerHTML='<div class="empty"><div>📅</div><p>Sin visitas programadas</p></div>'; return; }
+  let currentMonth = '';
+  el.innerHTML = items.map(it=>{
+    const month = it.date.slice(0,7);
+    const monthLabel = month !== currentMonth ? (()=>{ currentMonth=month; return `<div class="agenda-day-hdr">${fmtMonth(month)}</div>`; })() : '';
+    return `${monthLabel}
+      <div class="agenda-item ${it.overdue?'ov':it.soon?'soon':'ok'}">
+        <span style="font-size:13px;font-weight:800;color:#1e1b4b;min-width:70px">${fmtDate(it.date)}</span>
+        <span class="agenda-client">${esc(it.client)}</span>
+        <span class="agenda-info">${esc(it.contract)} · ${it.freq}</span>
+      </div>`;
+  }).join('');
+}
+
+function importFromBilling(e) {
+  const file = e.target.files[0]; if(!file) return;
+  const reader = new FileReader();
+  reader.onload = ev=>{
+    try {
+      const data = JSON.parse(ev.target.result);
+      if(data.clients && Array.isArray(data.clients)) {
+        let added = 0;
+        data.clients.forEach(c=>{
+          if(!db.clients.find(x=>x.cif && x.cif===c.cif)) {
+            db.clients.push({ id:uid(), name:c.name||c.razonSocial||'Sin nombre', cif:c.cif||c.nif||'', contact:c.contact||c.contacto||'', phone:c.phone||c.telefono||'', email:c.email||'', address:c.address||c.direccion||'', notes:'' });
+            added++;
+          }
+        });
+        save(); toast(`Importados ${added} clientes`); renderAll();
+      } else toast('Formato no válido');
+    } catch(err){ toast('Error al importar: '+err.message); }
+  };
+  reader.readAsText(file);
+  e.target.value='';
+}
+
+function exportJSON() {
+  const blob = new Blob([JSON.stringify(db,null,2)], {type:'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = `surtechnik_backup_${today()}.json`; a.click();
+  URL.revokeObjectURL(url); toast('Backup exportado');
+}
+
+function importBackup(e) {
+  const file = e.target.files[0]; if(!file) return;
+  const reader = new FileReader();
+  reader.onload = ev=>{
+    try {
+      const data = JSON.parse(ev.target.result);
+      if(!data.clients || !Array.isArray(data.clients) ||
+         !data.contracts || !Array.isArray(data.contracts) ||
+         !data.visits || !Array.isArray(data.visits)) {
+        toast('El archivo no es un backup válido de SURTECHNIK');
+        e.target.value=''; return;
+      }
+      pendingRestore = data;
+      document.getElementById('restore-summary').innerHTML = `
+        <div class="stat-grid" style="margin-bottom:0">
+          <div class="stat" style="padding:10px 12px"><div class="stat-info"><span>Clientes</span><h3 style="font-size:18px">${data.clients.length}</h3></div><div class="stat-icon si-blue" style="width:32px;height:32px;font-size:16px">👥</div></div>
+          <div class="stat" style="padding:10px 12px"><div class="stat-info"><span>Contratos</span><h3 style="font-size:18px">${data.contracts.length}</h3></div><div class="stat-icon si-green" style="width:32px;height:32px;font-size:16px">📋</div></div>
+          <div class="stat" style="padding:10px 12px"><div class="stat-info"><span>Visitas</span><h3 style="font-size:18px">${data.visits.length}</h3></div><div class="stat-icon si-amber" style="width:32px;height:32px;font-size:16px">🔧</div></div>
+        </div>
+        <p style="font-size:12px;color:#64748b;margin-top:10px">Archivo: <strong>${esc(file.name)}</strong></p>
+      `;
+      openModal('modal-restore');
+    } catch(err) {
+      toast('Error al leer el archivo: ' + err.message);
+    }
+  };
+  reader.readAsText(file);
+  e.target.value='';
+}
+
+function confirmRestore() {
+  if(!pendingRestore) { closeModal('modal-restore'); return; }
+  db = {
+    clients: pendingRestore.clients || [],
+    contracts: pendingRestore.contracts || [],
+    visits: pendingRestore.visits || []
+  };
+  dismissedAlerts.clear();
+  saveDismissed();
+  save();
+  pendingRestore = null;
+  closeModal('modal-restore');
+  toast('Backup restaurado correctamente');
+  renderAll();
+}
+
+function esc(s) { return (s||'').replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+function fmtDate(d) { const [y,m,day]=d.split('-'); return `${day}/${m}/${y}`; }
+function fmtMonth(m) { const [y,month]=m.split('-'); const meses=['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre']; return `${meses[parseInt(month)-1]} ${y}`; }
+
+function renderAll() {
+  renderClients();
+  renderContracts();
+  renderVisits();
+  renderDashboard();
+  renderAgenda();
+}
+
+function loadDemoData() {
+  if(!confirm('¿Cargar datos de ejemplo? Esto reemplazará cualquier dato actual.')) return;
+  db.clients = [
+    {id:uid(), name:'Clínica Dental San Juan', cif:'B12345678', contact:'Dr. García', phone:'666111222', email:'clinica@ejemplo.com', address:'C/ Mayor 12, Madrid', notes:'Acceso por patio trasero'},
+    {id:uid(), name:'Restaurante La Marina', cif:'B87654321', contact:'Ana López', phone:'666333444', email:'restaurante@ejemplo.com', address:'Av. del Puerto 45, Barcelona', notes:'Cerrado domingos'},
+    {id:uid(), name:'Hotel Costa Brava', cif:'A11122233', contact:'Roberto Martín', phone:'666555666', email:'hotel@ejemplo.com', address:'C/ Playa 8, Girona', notes:'Recepción 24h'}
+  ];
+  db.contracts = [
+    {id:uid(), clientId:db.clients[0].id, num:'MANT-2026-001', status:'active', start:'2026-01-15', end:null, freq:'quarterly', price:150, iva:21, desc:'Mantenimiento climatización y frío industrial', equips:['Split sala espera','Cámara frigorífica','Aire acondicionado oficinas'], notes:'Llave en recepción'},
+    {id:uid(), clientId:db.clients[1].id, num:'MANT-2026-002', status:'active', start:'2026-02-01', end:'2026-12-31', freq:'monthly', price:80, iva:10, desc:'Mantenimiento cocina industrial y campana extractora', equips:['Campana extractora','Freidora industrial','Horno 4 bandejas'], notes:'Antes de las 10:00h'},
+    {id:uid(), clientId:db.clients[2].id, num:'MANT-2026-003', status:'active', start:'2026-01-01', end:null, freq:'bimonthly', price:200, iva:21, desc:'Mantenimiento instalación completa HVAC', equips:['Chiller rooftop','FCU habitaciones','Sauna'], notes:'Avisar 48h antes'}
+  ];
+  db.visits = [
+    {id:uid(), contractId:db.contracts[0].id, date:'2026-01-15', tech:'Carlos Ruiz', status:'completed', nextDate:'2026-04-15', work:'Revisión general, limpieza filtros, comprobación presiones', obs:'Filtro sala espera a reemplazar próxima visita'},
+    {id:uid(), contractId:db.contracts[0].id, date:'2026-04-15', tech:'Carlos Ruiz', status:'completed', nextDate:'2026-07-15', work:'Cambio filtro sala espera, revisión cámara frigorífica', obs:''},
+    {id:uid(), contractId:db.contracts[1].id, date:'2026-02-01', tech:'Laura Sánchez', status:'completed', nextDate:'2026-03-01', work:'Limpieza campana, revisión freidora', obs:'Aceite freidora en buen estado'},
+    {id:uid(), contractId:db.contracts[1].id, date:'2026-03-01', tech:'Laura Sánchez', status:'completed', nextDate:'2026-04-01', work:'Revisión horno, ajuste quemadores', obs:''},
+    {id:uid(), contractId:db.contracts[2].id, date:'2026-01-15', tech:'Miguel Torres', status:'completed', nextDate:'2026-03-15', work:'Revisión chiller, tratamiento agua torre', obs:'Nivel inhibitor bajo, reponer'},
+    {id:uid(), contractId:db.contracts[2].id, date:'2026-03-15', tech:'Miguel Torres', status:'completed', nextDate:'2026-05-15', work:'Revisión FCU, limpieza bandejas', obs:''}
+  ];
+  save(); renderAll();
+  toast('Datos de ejemplo cargados');
+}
+
+// Cargar datos guardados
+load();
+renderAll();
+
+// Si no hay datos, mostrar mensaje para cargar ejemplos o importar backup
+if(!db.clients.length && !db.contracts.length && !db.visits.length) {
+  // La app está vacía - el usuario puede cargar ejemplos o importar backup
+  // No cargamos ejemplos automáticamente para no sobreescribir backups
+}
+</script>
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function() {
+    navigator.serviceWorker.register('./sw.js')
+      .then(function(reg) { console.log('SW ok:', reg.scope); })
+      .catch(function(err) { console.log('SW err:', err); });
+  });
+}
+window.addEventListener('beforeinstallprompt', function(e) {
+  e.preventDefault();
+  window.deferredPrompt = e;
+});
+window.addEventListener('appinstalled', function() {
+  window.deferredPrompt = null;
+});
+</script>
+</body>
+</html>
